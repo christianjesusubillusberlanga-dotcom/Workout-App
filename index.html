@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LiftLog</title>
+  <style>
+    :root {
+      --bg: #F7F6F2;
+      --surface: #FFFFFF;
+      --border: #E5E4DF;
+      --text: #111827;
+      --muted: #6B7280;
+      --accent: #1D4ED8;
+      --accent-dim: #EFF6FF;
+      --danger: #DC2626;
+      --danger-dim: #FEF2F2;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.04);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 3rem;
+    }
+
+    /* ── Header & Tabs ── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 1.25rem 0;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+
+    .app-name {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+    .app-name span { color: var(--accent); }
+
+    .tabs { display: flex; }
+
+    .tab {
+      flex: 1;
+      padding: 0.75rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: var(--muted);
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    /* ── Layout ── */
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 1.25rem;
+    }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.125rem;
+      margin-bottom: 0.875rem;
+    }
+
+    .card-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.875rem;
+    }
+
+    /* ── Inputs ── */
+    label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 0.3rem;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"] {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9375rem;
+      color: var(--text);
+      background: var(--bg);
+      -webkit-appearance: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(29,78,216,0.1);
+    }
+
+    /* ── Exercise Row ── */
+    .exercise-row {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.875rem 2.25rem 0.875rem 0.875rem;
+      margin-bottom: 0.625rem;
+      position: relative;
+    }
+
+    .ex-name { margin-bottom: 0.625rem; }
+
+    .ex-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 0.5rem;
+      margin-bottom: 0.625rem;
+    }
+
+    .unit-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .unit-btn {
+      padding: 0.4rem 0.75rem;
+      border: none;
+      background: var(--bg);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--muted);
+      transition: background 0.15s, color 0.15s;
+    }
+    .unit-btn.active { background: var(--accent); color: white; }
+
+    .remove-btn {
+      position: absolute;
+      top: 0.625rem;
+      right: 0.625rem;
+      width: 1.5rem;
+      height: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      background: none;
+      color: var(--muted);
+      cursor: pointer;
+      border-radius: 4px;
+      font-size: 1.1rem;
+      line-height: 1;
+      transition: color 0.15s, background 0.15s;
+    }
+    .remove-btn:hover { color: var(--danger); background: var(--danger-dim); }
+
+    /* ── Buttons ── */
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary { background: var(--accent); color: white; }
+    .btn-primary:hover { opacity: 0.9; }
+
+    .btn-outline {
+      background: none;
+      border: 1.5px solid var(--accent);
+      color: var(--accent);
+      margin-top: 0.625rem;
+    }
+    .btn-outline:hover { background: var(--accent-dim); }
+
+    .btn-delete {
+      background: none;
+      border: 1.5px solid var(--border);
+      color: var(--muted);
+      font-size: 0.8rem;
+      padding: 0.4rem 0.75rem;
+      width: auto;
+      border-radius: 6px;
+    }
+    .btn-delete:hover { border-color: var(--danger); color: var(--danger); background: var(--danger-dim); }
+
+    .mt { margin-top: 0.875rem; }
+
+    /* ── History ── */
+    .empty-state {
+      text-align: center;
+      padding: 4rem 1rem;
+      color: var(--muted);
+    }
+    .empty-state .icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+    .empty-state p { font-size: 0.9rem; }
+
+    .workout-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 0.875rem;
+      overflow: hidden;
+    }
+
+    .workout-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.875rem 1rem;
+      background: var(--accent-dim);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .workout-date {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .workout-count {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 0.15rem;
+      font-weight: 500;
+    }
+
+    .ex-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    .ex-table thead th {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 0.5rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      background: #FAFAFA;
+    }
+    .ex-table thead th:not(:first-child) { text-align: right; }
+
+    .ex-table tbody td {
+      padding: 0.6rem 1rem;
+      border-bottom: 1px solid var(--border);
+      font-feature-settings: 'tnum';
+    }
+    .ex-table tbody td:first-child { font-weight: 600; }
+    .ex-table tbody td:not(:first-child) { text-align: right; color: var(--muted); }
+    .ex-table tbody tr:last-child td { border-bottom: none; }
+
+    .workout-foot {
+      padding: 0.625rem 1rem;
+      display: flex;
+      justify-content: flex-end;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      background: #1F2937;
+      color: white;
+      padding: 0.7rem 1.25rem;
+      border-radius: 30px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      opacity: 0;
+      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none;
+      white-space: nowrap;
+      z-index: 999;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="app-name">Lift<span>Log</span></div>
+  <nav class="tabs">
+    <button class="tab active" onclick="switchTab('log')">Log Workout</button>
+    <button class="tab" onclick="switchTab('history')">History</button>
+  </nav>
+</header>
+
+<div class="container">
+
+  <!-- LOG SECTION -->
+  <section id="log-section" class="section active">
+
+    <div class="card" style="margin-top: 1rem;">
+      <div class="card-label">Date</div>
+      <input type="date" id="workout-date" />
+    </div>
+
+    <div class="card">
+      <div class="card-label">Exercises</div>
+      <div id="exercise-list"></div>
+      <button class="btn btn-outline" onclick="addExerciseRow()">+ Add Exercise</button>
+    </div>
+
+    <button class="btn btn-primary mt" onclick="saveWorkout()">Save Workout</button>
+
+  </section>
+
+  <!-- HISTORY SECTION -->
+  <section id="history-section" class="section">
+    <div id="history-list" style="margin-top: 1rem;"></div>
+  </section>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── Data ────────────────────────────────────────────
+  let workouts = JSON.parse(localStorage.getItem('liftlog') || '[]');
+  let rowCount = 0;
+
+  // ── Boot ────────────────────────────────────────────
+  document.addEventListener('DOMContentLoaded', () => {
+    setTodayDate();
+    addExerciseRow();
+    renderHistory();
+  });
+
+  function setTodayDate() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    document.getElementById('workout-date').value = `${y}-${m}-${day}`;
+  }
+
+  // ── Tabs ────────────────────────────────────────────
+  function switchTab(tab) {
+    document.querySelectorAll('.tab').forEach((el, i) => {
+      el.classList.toggle('active', (tab === 'log' && i === 0) || (tab === 'history' && i === 1));
+    });
+    document.getElementById('log-section').classList.toggle('active', tab === 'log');
+    document.getElementById('history-section').classList.toggle('active', tab === 'history');
+    if (tab === 'history') renderHistory();
+  }
+
+  // ── Exercise Rows ────────────────────────────────────
+  function addExerciseRow() {
+    const id = ++rowCount;
+    const row = document.createElement('div');
+    row.className = 'exercise-row';
+    row.id = `row-${id}`;
+    row.innerHTML = `
+      <button class="remove-btn" onclick="removeRow(${id})" title="Remove">×</button>
+      <div class="ex-name">
+        <label>Exercise</label>
+        <input type="text" id="name-${id}" placeholder="e.g. Bench Press" autocomplete="off" autocorrect="off" />
+      </div>
+      <div class="ex-grid">
+        <div>
+          <label>Sets</label>
+          <input type="number" id="sets-${id}" placeholder="3" min="1" inputmode="numeric" />
+        </div>
+        <div>
+          <label>Reps</label>
+          <input type="number" id="reps-${id}" placeholder="10" min="1" inputmode="numeric" />
+        </div>
+        <div>
+          <label>Weight</label>
+          <input type="number" id="weight-${id}" placeholder="135" min="0" step="0.5" inputmode="decimal" />
+        </div>
+      </div>
+      <div class="unit-toggle">
+        <button class="unit-btn active" id="lbs-${id}" onclick="setUnit(${id},'lbs')">lbs</button>
+        <button class="unit-btn" id="kg-${id}" onclick="setUnit(${id},'kg')">kg</button>
+      </div>
+    `;
+    document.getElementById('exercise-list').appendChild(row);
+  }
+
+  function removeRow(id) {
+    const el = document.getElementById(`row-${id}`);
+    if (el) el.remove();
+  }
+
+  function setUnit(id, unit) {
+    document.getElementById(`lbs-${id}`).classList.toggle('active', unit === 'lbs');
+    document.getElementById(`kg-${id}`).classList.toggle('active', unit === 'kg');
+  }
+
+  function getUnit(id) {
+    return document.getElementById(`lbs-${id}`).classList.contains('active') ? 'lbs' : 'kg';
+  }
+
+  // ── Save ────────────────────────────────────────────
+  function saveWorkout() {
+    const date = document.getElementById('workout-date').value;
+    if (!date) { toast('Please choose a date.'); return; }
+
+    const rows = document.querySelectorAll('.exercise-row');
+    if (!rows.length) { toast('Add at least one exercise.'); return; }
+
+    const exercises = [];
+    let allNamed = true;
+
+    rows.forEach(row => {
+      const n = row.id.match(/row-(\d+)/);
+      if (!n) return;
+      const id = n[1];
+      const name = (document.getElementById(`name-${id}`) || {}).value?.trim();
+      if (!name) { allNamed = false; return; }
+      exercises.push({
+        name,
+        sets: document.getElementById(`sets-${id}`).value || '—',
+        reps: document.getElementById(`reps-${id}`).value || '—',
+        weight: document.getElementById(`weight-${id}`).value || '—',
+        unit: getUnit(id)
+      });
+    });
+
+    if (!allNamed) { toast('Name each exercise before saving.'); return; }
+    if (!exercises.length) { toast('Add at least one exercise.'); return; }
+
+    workouts.unshift({ id: Date.now(), date, exercises });
+    localStorage.setItem('liftlog', JSON.stringify(workouts));
+    toast('Workout saved! 💪');
+    resetForm();
+  }
+
+  function resetForm() {
+    document.getElementById('exercise-list').innerHTML = '';
+    rowCount = 0;
+    setTodayDate();
+    addExerciseRow();
+  }
+
+  // ── History ─────────────────────────────────────────
+  function renderHistory() {
+    const el = document.getElementById('history-list');
+
+    if (!workouts.length) {
+      el.innerHTML = `
+        <div class="empty-state">
+          <div class="icon">🏋️</div>
+          <p>No workouts yet. Log your first one!</p>
+        </div>`;
+      return;
+    }
+
+    el.innerHTML = workouts.map(w => {
+      const d = new Date(w.date + 'T00:00:00');
+      const label = d.toLocaleDateString('en-US', {
+        weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
+      });
+      const count = w.exercises.length;
+      const rows = w.exercises.map(e => `
+        <tr>
+          <td>${e.name}</td>
+          <td>${e.sets}</td>
+          <td>${e.reps}</td>
+          <td>${e.weight !== '—' ? `${e.weight} ${e.unit}` : '—'}</td>
+        </tr>
+      `).join('');
+
+      return `
+        <div class="workout-card">
+          <div class="workout-head">
+            <div>
+              <div class="workout-date">${label}</div>
+              <div class="workout-count">${count} exercise${count !== 1 ? 's' : ''}</div>
+            </div>
+          </div>
+          <table class="ex-table">
+            <thead>
+              <tr>
+                <th>Exercise</th>
+                <th>Sets</th>
+                <th>Reps</th>
+                <th>Weight</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+          <div class="workout-foot">
+            <button class="btn btn-delete" onclick="deleteWorkout(${w.id})">Delete</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function deleteWorkout(id) {
+    if (!confirm('Delete this workout?')) return;
+    workouts = workouts.filter(w => w.id !== id);
+    localStorage.setItem('liftlog', JSON.stringify(workouts));
+    renderHistory();
+  }
+
+  // ── Toast ────────────────────────────────────────────
+  let toastTimer;
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+  }
+</script>
+
+</body>
+</html>
